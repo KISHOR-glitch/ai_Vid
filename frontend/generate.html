@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Generate Script</title>
+</head>
+<body>
+
+<h2>Generate AI Video Script</h2>
+
+<button id="generateBtn" type="button">Generate Script</button>
+
+<h3>AI Video Script:</h3>
+<pre id="videoScript" style="white-space: pre-wrap; background:#eee; padding:10px;"></pre>
+
+
+<script>
+// ---------- GENERATE SCRIPT ----------
+document.getElementById("generateBtn").addEventListener("click", async function () {
+
+    const cleanedText = localStorage.getItem("cleaned_resume");
+
+    if (!cleanedText || cleanedText.trim() === "") {
+        alert("No resume found. Go upload again.");
+        return;
+    }
+
+    document.getElementById("videoScript").innerText = "Generating script...";
+
+    try {
+        const res = await fetch("http://127.0.0.1:8000/api/generate-script/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: cleanedText })
+        });
+
+        const data = await res.json();
+        document.getElementById("videoScript").innerText = data.script;
+
+    } catch (err) {
+        document.getElementById("videoScript").innerText = "Failed to generate script!";
+        console.error(err);
+    }
+});
+</script>
+
+</body>
+</html>

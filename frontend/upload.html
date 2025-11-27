@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload Resume</title>
+</head>
+<body>
+
+<h2>Upload Your Resume</h2>
+
+<form id="uploadForm" enctype="multipart/form-data">
+  <input type="file" id="resumeFile" name="resume" />
+  <button type="submit">Upload</button>
+</form>
+
+<p id="status"></p>
+
+<script>
+// ---------- UPLOAD RESUME ----------
+document.getElementById("uploadForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const fileInput = document.getElementById("resumeFile");
+    const file = fileInput.files[0];
+
+    if (!file) {
+        document.getElementById("status").innerText = "Please upload a file!";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("resume", file);
+
+    document.getElementById("status").innerText = "Uploading...";
+
+    try {
+        const res = await fetch("http://127.0.0.1:8000/api/upload-resume/", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await res.json();
+        document.getElementById("status").innerText = data.message;
+
+        if (data.text) {
+            // Save cleaned text in browser storage
+            localStorage.setItem("cleaned_resume", data.text);
+
+            // Redirect to script generator page
+            window.location.href = "generate.html";
+        }
+
+    } catch (err) {
+        document.getElementById("status").innerText = "Upload failed!";
+        console.error(err);
+    }
+});
+</script>
+
+</body>
+</html>
